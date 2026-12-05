@@ -9,10 +9,22 @@ class AuthService {
 
   String get _outletKey => 'current_outlet_id_${TenantService().scopeKey}';
 
-  Future<User> login(String email, String password) async {
+  /// Login terpusat. Bila akun punya >1 toko dan tanpa petunjuk tenant,
+  /// server menjawab 409 + daftar toko ([TenantChoice]) — pemanggil
+  /// menampilkan pemilih toko lalu mengulang dengan [tenantSlug] terisi.
+  /// [tenantSlug] eksplisit dipakai untuk pilihan pemakai / klien lama
+  /// yang masih mengirim header toko (server memvalidasi keanggotaan).
+  Future<User> login(String email, String password, {String? tenantSlug}) async {
     final response = await _api.post(
       '/login',
-      body: {'email': email, 'password': password},
+      body: {
+        'email': email,
+        'password': password,
+        if (tenantSlug != null && tenantSlug.isNotEmpty) 'tenant_slug': tenantSlug,
+      },
+      extraHeaders: tenantSlug != null && tenantSlug.isNotEmpty
+          ? {'X-Tenant-Slug': tenantSlug}
+          : null,
       auth: false,
     );
 

@@ -140,14 +140,16 @@ class ApiService {
   Future<dynamic> post(
     String path, {
     Map<String, dynamic>? body,
+    Map<String, String>? extraHeaders,
     bool auth = true,
     Map<String, String?>? query,
   }) async {
     final uri = _uri(path, query);
+    final headers = {..._headers(auth: auth), ...?extraHeaders};
     final response = await _send(
       () => client.post(
         uri,
-        headers: _headers(auth: auth),
+        headers: headers,
         body: body != null ? jsonEncode(body) : null,
       ),
     );
@@ -216,6 +218,8 @@ class ApiService {
           (body is Map ? body['message'] : null) ??
           _humanMessage(response.statusCode),
       errors: body is Map ? body['errors'] : null,
+      // Payload mentah (mis. daftar toko pada 409 MULTIPLE_TENANTS).
+      data: body is Map ? Map<String, dynamic>.from(body) : null,
     );
   }
 
@@ -255,10 +259,53 @@ class ApiException implements Exception {
   final String message;
   final dynamic errors;
 
-  ApiException({required this.statusCode, required this.message, this.errors});
+  /// Payload mentah respons error (mis. `tenants` pada 409 MULTIPLE_TENANTS).
+  final Map<String, dynamic>? data;
+
+  ApiException({
+    required this.statusCode,
+    required this.message,
+    this.errors,
+    this.data,
+  });
+
+  /// True bila server meminta pemilih toko (multi-tenant, tanpa petunjuk).
+  bool get isMultipleTenants =>
+      statusCode == 409 && (data?['code'] == 'MULTIPLE_TENANTS');
+
+  /// Daftar toko kandidat dari respons 409.
+  List<TenantChoice> get tenants {
+    final list = data?['tenants'];
+    if (list is! List) return const [];
+    return list
+        .whereType<Map>()
+        .map((m) => TenantChoice.fromJson(Map<String, dynamic>.from(m)))
+        .toList();
+  }
 
   @override
   String toString() => message;
+}
+
+/// Satu kandidat toko dari respons 409 MULTIPLE_TENANTS.
+class TenantChoice {
+  final String slug;
+  final String companyName;
+  final String role;
+
+  const TenantChoice({
+    required this.slug,
+    required this.companyName,
+    required this.role,
+  });
+
+  factory TenantChoice.fromJson(Map<String, dynamic> json) {
+    return TenantChoice(
+      slug: (json['slug'] ?? '').toString(),
+      companyName: (json['company_name'] ?? json['slug'] ?? '').toString(),
+      role: (json['role'] ?? '').toString(),
+    );
+  }
 }
 
 /// Kegagalan jaringan (timeout / tidak dapat terhubung ke server).

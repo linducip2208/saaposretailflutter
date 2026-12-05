@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/outlet.dart';
 import '../models/user.dart';
+import '../services/api_service.dart';
 import '../services/auth_service.dart';
 
 class AuthProvider extends ChangeNotifier {
@@ -20,17 +21,24 @@ class AuthProvider extends ChangeNotifier {
   Outlet? get currentOutlet => _currentOutlet;
   int? get currentOutletId => _currentOutlet?.id;
 
-  Future<bool> login(String email, String password) async {
+  Future<bool> login(String email, String password, {String? tenantSlug}) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
 
     try {
-      _user = await _authService.login(email, password);
+      _user = await _authService.login(email, password, tenantSlug: tenantSlug);
       await _resolveOutlets(autoPersistSingle: true);
       _isLoading = false;
       notifyListeners();
       return true;
+    } on ApiException catch (e) {
+      // Multi-tenant tanpa petunjuk: lempar lagi agar UI menampilkan pemilih toko.
+      if (e.isMultipleTenants) rethrow;
+      _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+      return false;
     } catch (e) {
       _error = e.toString();
       _isLoading = false;

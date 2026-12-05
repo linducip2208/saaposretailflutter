@@ -3,11 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/s.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/api_service.dart';
 import '../../services/tenant_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common/app_snackbar.dart';
 import '../outlet/outlet_selection_screen.dart';
 import 'server_setup_screen.dart';
+import 'tenant_picker_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -54,12 +56,30 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _localError = null);
 
     final auth = context.read<AuthProvider>();
-    final ok = await auth.login(email, password);
-    if (!mounted) return;
-    if (ok) {
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => const OutletGate()));
+    try {
+      final ok = await auth.login(email, password);
+      if (!mounted) return;
+      if (ok) {
+        Navigator.of(
+          context,
+        ).pushReplacement(MaterialPageRoute(builder: (_) => const OutletGate()));
+      }
+    } on ApiException catch (e) {
+      // Satu akun, banyak toko → tampilkan pemilih toko.
+      if (e.isMultipleTenants && mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => TenantPickerScreen(
+              email: email,
+              password: password,
+              tenants: e.tenants,
+            ),
+          ),
+        );
+        return;
+      }
+      if (!mounted) return;
+      setState(() => _localError = e.message);
     }
   }
 
