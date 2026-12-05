@@ -162,7 +162,11 @@ class TenantService {
       if (res.statusCode != 200) return null;
       final body = jsonDecode(res.body);
       final data = body is Map ? body['data'] : null;
-      final name = data is Map ? data['name'] : body['name'];
+      // Backend baru mengirim `name` (alias); backend lama hanya
+      // `business_name` — dukung keduanya.
+      final name = data is Map
+          ? (data['name'] ?? data['business_name'])
+          : (body is Map ? body['name'] : null);
       if (name is String && name.isNotEmpty) return name;
       return null;
     } catch (_) {

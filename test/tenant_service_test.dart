@@ -199,4 +199,40 @@ void main() {
       expect(calls, 0);
     });
   });
+
+  group('custom base URL (dev/emulator)', () {
+    test('configure menyimpan override + baseUrl memakainya', () async {
+      await TenantService().configure(
+        slug: 'toko_uji',
+        centralDomain: 'toko.example.id',
+        customBaseUrl: 'http://10.0.2.2:8000/api/v1/',
+      );
+      expect(
+        TenantService().baseUrl,
+        'http://10.0.2.2:8000/api/v1',
+      );
+      expect(TenantService().isConfigured, isTrue);
+    });
+
+    test('fetchBrandName memakai custom URL + fallback business_name',
+        () async {
+      var url = '';
+      final client = MockClient((request) async {
+        url = request.url.toString();
+        return http.Response(
+          jsonEncode({
+            'data': {'business_name': 'Toko Lama'}
+          }),
+          200,
+        );
+      });
+      final name = await TenantService().fetchBrandName(
+        slug: 'toko_uji',
+        customBaseUrl: 'http://10.0.2.2:8000/api/v1/',
+        client: client,
+      );
+      expect(url.startsWith('http://10.0.2.2:8000/api/v1/brand'), isTrue);
+      expect(name, 'Toko Lama');
+    });
+  });
 }

@@ -27,10 +27,16 @@ class ServerSetupScreen extends StatefulWidget {
 class _ServerSetupScreenState extends State<ServerSetupScreen> {
   final _slugCtrl = TextEditingController();
   final _centralCtrl = TextEditingController();
+  final _customUrlCtrl = TextEditingController();
   bool _checking = false;
   bool _saving = false;
   String? _brandName;
   String? _error;
+
+  String? get _customUrlOrNull {
+    final v = _customUrlCtrl.text.trim().replaceAll(RegExp(r'/+$'), '');
+    return v.isEmpty ? null : v;
+  }
 
   @override
   void initState() {
@@ -44,6 +50,7 @@ class _ServerSetupScreenState extends State<ServerSetupScreen> {
   void dispose() {
     _slugCtrl.dispose();
     _centralCtrl.dispose();
+    _customUrlCtrl.dispose();
     super.dispose();
   }
 
@@ -69,6 +76,7 @@ class _ServerSetupScreenState extends State<ServerSetupScreen> {
       centralDomain: _centralCtrl.text.trim().isEmpty
           ? null
           : _centralCtrl.text.trim(),
+      customBaseUrl: _customUrlOrNull,
     );
     if (!mounted) return;
     setState(() {
@@ -105,6 +113,7 @@ class _ServerSetupScreenState extends State<ServerSetupScreen> {
         centralDomain: _centralCtrl.text.trim().isEmpty
             ? null
             : _centralCtrl.text.trim(),
+        customBaseUrl: _customUrlCtrl.text,
       );
       // Antrean offline pindah ke DB toko ini (isolasi antar tenant).
       await OfflineSyncService().init();
@@ -185,6 +194,17 @@ class _ServerSetupScreenState extends State<ServerSetupScreen> {
                     decoration: InputDecoration(
                       labelText: S.t(context, 'Alamat server'),
                       prefixIcon: const Icon(Icons.dns_outlined),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: _customUrlCtrl,
+                    keyboardType: TextInputType.url,
+                    autocorrect: false,
+                    decoration: InputDecoration(
+                      labelText: S.t(context, 'URL kustom (opsional)'),
+                      hintText: 'http://10.0.2.2:8000/api/v1',
+                      prefixIcon: const Icon(Icons.link_outlined),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),

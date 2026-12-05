@@ -863,6 +863,7 @@ const Map<String, String> stringsEn = {
   'Kode toko': 'Store code',
   'Kode Toko': 'Store Code',
   'Alamat server': 'Server address',
+  'URL kustom (opsional)': 'Custom URL (optional)',
   'Cek toko': 'Check store',
   'Toko tidak ditemukan di server ini. Periksa kode & alamat server.':
       'Store not found on this server. Check the code & server address.',
