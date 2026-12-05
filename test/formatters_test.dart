@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pos_retail/utils/formatters.dart';
+import 'package:saas_pos_retail/utils/formatters.dart';
 
 void main() {
   group('Fmt uang', () {

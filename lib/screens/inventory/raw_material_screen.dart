@@ -9,7 +9,6 @@ import '../../config/api_config.dart';
 import '../../l10n/s.dart';
 import '../../models/inventory_ops.dart';
 import '../../services/api_service.dart';
-import '../../services/secure_token_storage.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/common/app_snackbar.dart';
@@ -24,18 +23,8 @@ import '../../widgets/common/status_badge.dart';
 /// [ApiService] hanya menyediakan GET/POST. 404 berarti server lama yang
 /// belum menyediakan endpoint ini — dilaporkan jujur.
 Future<dynamic> _sendPut(String path, Map<String, dynamic> body) async {
-  String? token;
-  try {
-    token = await SecureTokenStorage().readToken();
-  } catch (_) {
-    token = null;
-  }
-  final uri = Uri.parse('${ApiConfig.baseUrl}$path');
-  final headers = <String, String>{
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-    if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-  };
+  final uri = ApiService.apiUri(path);
+  final headers = await ApiService.authedHeaders();
   http.Response response;
   try {
     response = await ApiService.client

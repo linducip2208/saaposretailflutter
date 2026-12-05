@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../config/api_config.dart';
 import '../../l10n/s.dart';
+import '../../services/tenant_service.dart';
 import '../../theme/app_theme.dart';
 
 /// Tentang aplikasi + bantuan singkat.
@@ -118,7 +118,7 @@ class AboutScreen extends StatelessWidget {
                     style: const TextStyle(fontSize: 12.5),
                   ),
                   subtitle: Text(
-                    ApiConfig.baseUrl,
+                    TenantService().baseUrl,
                     style: const TextStyle(fontSize: 11.5),
                   ),
                 ),

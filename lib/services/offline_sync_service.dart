@@ -3,6 +3,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as p;
 import 'api_service.dart';
+import 'tenant_service.dart';
 
 class OfflineSyncService {
   static final OfflineSyncService _instance = OfflineSyncService._();
@@ -61,10 +62,19 @@ class OfflineSyncService {
 
   /// [databasePath] hanya diisi di test (mis. inMemoryDatabasePath) supaya
   /// database terisolasi dari data aplikasi.
-  Future<void> init({String? databasePath}) async {
+  /// [tenantSlug]: antrean offline di-scope per toko — file DB
+  /// `pos_offline_<slug>.db` agar order toko A tidak terkirim ke toko B.
+  /// Bila slug berubah (ganti toko), panggil ulang init: koneksi lama
+  /// ditutup dulu sebelum file baru dibuka.
+  Future<void> init({String? databasePath, String? tenantSlug}) async {
+    await dispose();
+    final slug = (tenantSlug ?? TenantService().tenantSlug ?? '')
+        .trim()
+        .toLowerCase();
+    final fileName = slug.isEmpty ? 'pos_offline.db' : 'pos_offline_$slug.db';
     final dbPath =
         databasePath ??
-        p.join(await databaseFactory.getDatabasesPath(), 'pos_offline.db');
+        p.join(await databaseFactory.getDatabasesPath(), fileName);
     _db = await databaseFactory.openDatabase(
       dbPath,
       options: OpenDatabaseOptions(

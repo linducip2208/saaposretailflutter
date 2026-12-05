@@ -2,10 +2,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/outlet.dart';
 import '../models/user.dart';
 import 'api_service.dart';
+import 'tenant_service.dart';
 
 class AuthService {
   final ApiService _api = ApiService();
-  static const _outletKey = 'current_outlet_id';
+
+  String get _outletKey => 'current_outlet_id_${TenantService().scopeKey}';
 
   Future<User> login(String email, String password) async {
     final response = await _api.post(
@@ -63,7 +65,10 @@ class AuthService {
 
   Future<int?> readCurrentOutletId() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(_outletKey);
+    final scoped = prefs.getInt(_outletKey);
+    if (scoped != null) return scoped;
+    // Fallback era pra-multi-tenant.
+    return prefs.getInt('current_outlet_id');
   }
 
   Future<void> saveCurrentOutletId(int id) async {

@@ -8,8 +8,11 @@ import 'providers/cart_provider.dart';
 import 'providers/order_provider.dart';
 import 'providers/product_provider.dart';
 import 'screens/auth/login_screen.dart';
+import 'screens/auth/server_setup_screen.dart';
 import 'screens/outlet/outlet_selection_screen.dart';
 import 'services/api_service.dart';
+import 'services/offline_sync_service.dart';
+import 'services/tenant_service.dart';
 import 'theme/app_theme.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -17,6 +20,8 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID', null);
+  // Identitas tenant wajib dimuat sebelum request apa pun dibuat.
+  await TenantService().load();
 
   // Token kedaluwarsa (401) di mana pun → bersihkan sesi lokal,
   // kosongkan keranjang, lalu kembali ke layar masuk.
@@ -50,7 +55,7 @@ class MyApp extends StatelessWidget {
       ],
       child: Consumer<LangProvider>(
         builder: (context, lang, _) => MaterialApp(
-          title: 'POS Retail',
+          title: 'SaaS POS Retail',
           navigatorKey: navigatorKey,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
@@ -75,10 +80,25 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _checkAuth();
+    // Navigasi (pushReplacement) tidak boleh jalan saat build pertama;
+    // tunda sampai frame selesai agar aman di test maupun produksi.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkAuth());
   }
 
   Future<void> _checkAuth() async {
+    // SaaS: toko wajib dipilih dulu sebelum login.
+    if (!TenantService().isConfigured) {
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const ServerSetupScreen()),
+      );
+      return;
+    }
+    // Buka antrean offline milik toko ini (isolasi antar tenant).
+    try {
+      await OfflineSyncService().init();
+    } catch (_) {}
+    if (!mounted) return;
     final auth = context.read<AuthProvider>();
     final loggedIn = await auth.tryAutoLogin();
 
@@ -121,7 +141,7 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               const Text(
-                'POSRetail',
+                'SaaS POS Retail',
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,

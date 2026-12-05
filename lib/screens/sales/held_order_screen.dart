@@ -11,7 +11,6 @@ import '../../l10n/s.dart';
 import '../../models/sales_ops.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/api_service.dart';
-import '../../services/secure_token_storage.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/common/app_snackbar.dart';
@@ -22,18 +21,8 @@ import '../../widgets/common/loading_skeleton.dart';
 
 /// DELETE via [ApiService.client] langsung (ApiService belum punya delete).
 Future<dynamic> _sendDelete(String path) async {
-  String? token;
-  try {
-    token = await SecureTokenStorage().readToken();
-  } catch (_) {
-    token = null;
-  }
-  final uri = Uri.parse('${ApiConfig.baseUrl}$path');
-  final headers = <String, String>{
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-    if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-  };
+  final uri = ApiService.apiUri(path);
+  final headers = await ApiService.authedHeaders();
   http.Response response;
   try {
     response = await ApiService.client

@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/s.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/tenant_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common/app_snackbar.dart';
 import '../outlet/outlet_selection_screen.dart';
+import 'server_setup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -206,6 +208,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                   const SizedBox(height: AppSpacing.xl),
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const ServerSetupScreen(canPop: true),
+                      ),
+                    ),
+                    icon: const Icon(Icons.storefront_outlined, size: 18),
+                    label: Text(
+                      '${TenantService().tenantSlug ?? '-'} • ${S.t(context, 'Ganti toko')}',
+                    ),
+                  ),
                   Text(
                     S.t(context, 'Belum punya akun? Hubungi admin'),
                     textAlign: TextAlign.center,

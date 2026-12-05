@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:pos_retail/l10n/lang_provider.dart';
-import 'package:pos_retail/providers/auth_provider.dart';
-import 'package:pos_retail/screens/auth/login_screen.dart';
+import 'package:saas_pos_retail/l10n/lang_provider.dart';
+import 'package:saas_pos_retail/providers/auth_provider.dart';
+import 'package:saas_pos_retail/screens/auth/login_screen.dart';
 
 Widget _wrap(Widget child) {
   return MultiProvider(

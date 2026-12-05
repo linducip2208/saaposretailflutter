@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "com.posretail.pos_retail"
+    namespace = "com.saaposretail.saapos"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -26,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.posretail.pos_retail"
+        applicationId = "com.saaposretail.saapos"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

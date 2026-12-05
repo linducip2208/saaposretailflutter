@@ -6,11 +6,11 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
-import 'package:pos_retail/l10n/lang_provider.dart';
-import 'package:pos_retail/models/outlet.dart';
-import 'package:pos_retail/providers/auth_provider.dart';
-import 'package:pos_retail/screens/system/attendance_screen.dart';
-import 'package:pos_retail/services/api_service.dart';
+import 'package:saas_pos_retail/l10n/lang_provider.dart';
+import 'package:saas_pos_retail/models/outlet.dart';
+import 'package:saas_pos_retail/providers/auth_provider.dart';
+import 'package:saas_pos_retail/screens/system/attendance_screen.dart';
+import 'package:saas_pos_retail/services/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _wrap(Widget child) {

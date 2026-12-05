@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:pos_retail/l10n/s.dart';
-import 'package:pos_retail/l10n/strings_en.dart';
+import 'package:saas_pos_retail/l10n/s.dart';
+import 'package:saas_pos_retail/l10n/strings_en.dart';
 
 void main() {
   test('semua kunci S.t terdaftar di stringsEn', () {

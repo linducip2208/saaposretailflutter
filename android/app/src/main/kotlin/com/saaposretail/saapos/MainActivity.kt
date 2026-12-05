@@ -1,4 +1,4 @@
-package com.posretail.pos_retail
+package com.saaposretail.saapos
 
 import io.flutter.embedding.android.FlutterActivity
 

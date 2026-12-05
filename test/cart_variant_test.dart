@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pos_retail/models/product.dart';
-import 'package:pos_retail/providers/cart_provider.dart';
+import 'package:saas_pos_retail/models/product.dart';
+import 'package:saas_pos_retail/providers/cart_provider.dart';
 
 Product _product({List<ProductVariant> variants = const []}) {
   return Product(

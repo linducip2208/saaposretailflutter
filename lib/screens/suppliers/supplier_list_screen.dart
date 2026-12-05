@@ -10,7 +10,6 @@ import '../../l10n/s.dart';
 import '../../models/purchase_order.dart';
 import '../../models/supplier.dart';
 import '../../services/api_service.dart';
-import '../../services/secure_token_storage.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/common/app_snackbar.dart';
@@ -32,18 +31,8 @@ Future<dynamic> _sendWrite(
   String path, {
   Map<String, dynamic>? body,
 }) async {
-  String? token;
-  try {
-    token = await SecureTokenStorage().readToken();
-  } catch (_) {
-    token = null; // Storage tak tersedia (mis. widget test) — lanjut tanpa token.
-  }
-  final uri = Uri.parse('${ApiConfig.baseUrl}$path');
-  final headers = <String, String>{
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-    if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-  };
+  final uri = ApiService.apiUri(path);
+  final headers = await ApiService.authedHeaders();
   http.Response response;
   try {
     final Future<http.Response> future = method == 'PUT'

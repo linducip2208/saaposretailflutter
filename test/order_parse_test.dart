@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pos_retail/models/order.dart';
+import 'package:saas_pos_retail/models/order.dart';
 
 void main() {
   group('Order parsing lanjutan', () {

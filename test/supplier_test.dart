@@ -9,10 +9,10 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
-import 'package:pos_retail/l10n/lang_provider.dart';
-import 'package:pos_retail/models/supplier.dart';
-import 'package:pos_retail/screens/suppliers/supplier_list_screen.dart';
-import 'package:pos_retail/services/api_service.dart';
+import 'package:saas_pos_retail/l10n/lang_provider.dart';
+import 'package:saas_pos_retail/models/supplier.dart';
+import 'package:saas_pos_retail/screens/suppliers/supplier_list_screen.dart';
+import 'package:saas_pos_retail/services/api_service.dart';
 
 Widget _wrap(Widget child) {
   return MultiProvider(

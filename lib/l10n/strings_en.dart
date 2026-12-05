@@ -855,4 +855,22 @@ const Map<String, String> stringsEn = {
   'Saring ID Order (opsional)': 'Filter Order ID (optional)',
   'Transaksi dilanjutkan ({count} item). Buka kembali di kasir.':
       'Transaction resumed ({count} items). Reopen it at the register.',
+  // SaaS multi-tenant.
+  'Pilih Toko': 'Select Store',
+  'Sambungkan ke toko Anda': 'Connect to your store',
+  'Satu aplikasi untuk semua cabang. Masukkan kode toko dari admin.':
+      'One app for all branches. Enter the store code from your admin.',
+  'Kode toko': 'Store code',
+  'Kode Toko': 'Store Code',
+  'Alamat server': 'Server address',
+  'Cek toko': 'Check store',
+  'Toko tidak ditemukan di server ini. Periksa kode & alamat server.':
+      'Store not found on this server. Check the code & server address.',
+  'Kode toko tidak valid (huruf kecil/angka/underscore, 3-32 karakter).':
+      'Invalid store code (lowercase/numbers/underscore, 3-32 characters).',
+  'Simpan & lanjutkan': 'Save & continue',
+  'Toko & Server': 'Store & Server',
+  'Toko aktif': 'Active store',
+  'Ganti toko': 'Switch store',
+  'Ganti': 'Switch',
 };

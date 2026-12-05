@@ -5,8 +5,10 @@ import '../../config/api_config.dart';
 import '../../l10n/lang_provider.dart';
 import '../../l10n/s.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/tenant_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common/status_badge.dart';
+import '../auth/server_setup_screen.dart';
 import '../more/about_screen.dart';
 import '../outlet/outlet_selection_screen.dart';
 
@@ -86,13 +88,38 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
-            S.t(context, 'Server'),
+            S.t(context, 'Toko & Server'),
             style: theme.textTheme.titleSmall?.copyWith(fontSize: 14),
           ),
           const SizedBox(height: AppSpacing.sm),
           Card(
             child: Column(
               children: [
+                ListTile(
+                  leading: const Icon(Icons.storefront_outlined),
+                  title: Text(
+                    S.t(context, 'Toko aktif'),
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    TenantService().tenantSlug ??
+                        S.t(context, 'Belum dipilih'),
+                    style: const TextStyle(fontSize: 11.5),
+                  ),
+                  trailing: TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const ServerSetupScreen(canPop: true),
+                      ),
+                    ),
+                    child: Text(S.t(context, 'Ganti')),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
                 ListTile(
                   leading: const Icon(Icons.dns_outlined),
                   title: Text(
@@ -103,7 +130,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                   subtitle: Text(
-                    ApiConfig.baseUrl,
+                    TenantService().baseUrl,
                     style: const TextStyle(fontSize: 11.5),
                   ),
                 ),

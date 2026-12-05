@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/api_config.dart';
 import 'secure_token_storage.dart';
+import 'tenant_service.dart';
 
 class ApiService {
   static final ApiService _instance = ApiService._internal();
@@ -37,7 +38,15 @@ class ApiService {
   Future<void> clearToken() async {
     _token = null;
     await SecureTokenStorage().clearToken();
+    // Kunci prefs di-scope per tenant (lihat TenantService.scopeKey)
+    // agar profil/outlet toko A tidak terbaca saat login toko B.
+    final scope = TenantService().scopeKey;
     final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('user_name_$scope');
+    await prefs.remove('user_email_$scope');
+    await prefs.remove('user_role_$scope');
+    await prefs.remove('current_outlet_id_$scope');
+    // Bersihkan sisa era pra-multi-tenant bila masih ada.
     await prefs.remove('user_name');
     await prefs.remove('user_email');
     await prefs.remove('user_role');
@@ -52,13 +61,54 @@ class ApiService {
     if (auth && _token != null) {
       headers['Authorization'] = 'Bearer $_token';
     }
+    // Resolusi tenant backend: subdomain diutamakan; header ini fallback
+    // untuk IP/custom-domain yang tidak cocok pola subdomain.
+    final slug = TenantService().tenantSlug;
+    if (slug != null && slug.isNotEmpty) {
+      headers['X-Tenant-Slug'] = slug;
+    }
+    return headers;
+  }
+
+  /// URI absolut ke endpoint API tenant aktif. Dipakai layar yang
+  /// membangun request mentah (mis. multipart) agar konsisten dengan
+  /// [TenantService.baseUrl] — jangan hard-code [ApiConfig.baseUrl].
+  static Uri apiUri(String path, [Map<String, String?>? query]) {
+    final base = Uri.parse('${TenantService().baseUrl}$path');
+    if (query == null || query.isEmpty) return base;
+    final cleaned = <String, String>{};
+    query.forEach((key, value) {
+      if (value != null && value.isNotEmpty) cleaned[key] = value;
+    });
+    if (cleaned.isEmpty) return base;
+    return base.replace(queryParameters: {...base.queryParameters, ...cleaned});
+  }
+
+  /// Header otentikasi + tenant untuk request mentah (multipart/PUT/DELETE
+  /// di luar [ApiService]). Token dibaca dari storage bila belum di memori.
+  static Future<Map<String, String>> authedHeaders() async {
+    String? token = ApiService()._token;
+    try {
+      token ??= await SecureTokenStorage().readToken();
+    } catch (_) {
+      // Storage tak tersedia (mis. widget test) — lanjut tanpa token.
+    }
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    final slug = TenantService().tenantSlug;
+    if (slug != null && slug.isNotEmpty) {
+      headers['X-Tenant-Slug'] = slug;
+    }
     return headers;
   }
 
   /// Bangun URI + query parameter yang di-encode aman.
   /// Nilai null/kosong diabaikan agar tidak mengirim `?search=`.
   Uri _uri(String path, Map<String, String?>? query) {
-    final base = Uri.parse('${ApiConfig.baseUrl}$path');
+    final base = Uri.parse('${TenantService().baseUrl}$path');
     if (query == null || query.isEmpty) return base;
     final cleaned = <String, String>{};
     query.forEach((key, value) {

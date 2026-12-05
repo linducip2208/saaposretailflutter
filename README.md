@@ -1,10 +1,11 @@
-# POS Retail — Aplikasi Kasir (Flutter)
+# SaaS POS Retail — Aplikasi Kasir Multi-Tenant (Flutter)
 
-Aplikasi kasir Android untuk **POS Retail**: transaksi cepat, scan barcode,
-mode offline dengan antrian sinkronisasi, cetak struk Bluetooth/PDF, dan
-laporan per periode. Terhubung ke backend Laravel lewat **API v1**.
+Aplikasi kasir Android **SaaS** untuk **POS Retail**: satu aplikasi melayani
+banyak toko. Kasir memilih **kode toko** sekali di layar awal, lalu semua
+transaksi berjalan di database tenant tersebut.
 
-> Backend: `https://github.com/linducip2208/posretail` (`/api/v1`)
+> Backend: Laravel SaaS database-per-tenant (`/api/v1`).
+> Varian single-tenant (satu toko per APK): repo `posretailflutter`.
 
 ## Fitur
 
@@ -35,7 +36,8 @@ laporan per periode. Terhubung ke backend Laravel lewat **API v1**.
 
 - Flutter 3.41+ (stable), Dart SDK `^3.11.4`
 - Android SDK (minSdk/target lihat `android/app/build.gradle.kts`)
-- Backend POS Retail berjalan & reachable (prod: `https://posretail.whitelabel.co.id`)
+- Backend SaaS POS Retail berjalan & reachable
+  (prod: `https://<slug>.<central-domain>/api/v1`)
 
 ## Setup
 
@@ -46,8 +48,33 @@ flutter test
 flutter run
 ```
 
-Konfigurasi base URL: `lib/config/api_config.dart` (`ApiConfig.baseUrl`) —
-satu-satunya sumber URL API. Jangan hard-code URL di file lain.
+Satu aplikasi, banyak toko — kasir memasukkan **kode toko** (slug tenant)
++ alamat server di layar "Pilih Toko" saat pertama dibuka. Pilihan
+tersimpan di perangkat; ganti toko lewat Pengaturan → Toko & Server.
+
+## Konfigurasi build (opsional)
+
+| Variabel | Default | Guna |
+|---|---|---|
+| `API_BASE_URL` | `https://posretail.whitelabel.co.id/api/v1` | Fallback bila toko belum dipilih / mode server tunggal |
+| `SAAS_CENTRAL_DOMAIN` | `posretail.whitelabel.co.id` | Domain central; base tenant = `https://{slug}.{central}/api/v1` |
+
+```bash
+flutter build apk --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
+flutter build apk --dart-define=SAAS_CENTRAL_DOMAIN=toko.example.id
+```
+
+## Arsitektur multi-tenant
+
+- `lib/services/tenant_service.dart` — **satu-satunya sumber** base URL +
+  slug tenant (`X-Tenant-Slug` dikirim di semua request sebagai fallback
+  resolusi backend). Validasi slug = regex backend
+  `^[a-z0-9][a-z0-9_]{2,31}$`; cek brand publik `GET /brand` sebelum simpan.
+- Token (`SecureTokenStorage`), outlet aktif, profil, dan DB offline
+  (`pos_offline_<slug>.db`) di-scope per tenant — ganti toko tidak
+  mencampur sesi/antrean.
+- `ApiService.apiUri()` / `authedHeaders()` — dipakai semua request mentah
+  (PUT/DELETE) agar konsisten tenant-aware.
 
 ## Arsitektur singkat
 

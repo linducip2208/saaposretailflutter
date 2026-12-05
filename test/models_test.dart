@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pos_retail/models/order.dart';
-import 'package:pos_retail/models/outlet.dart';
-import 'package:pos_retail/models/product.dart';
-import 'package:pos_retail/models/user.dart';
+import 'package:saas_pos_retail/models/order.dart';
+import 'package:saas_pos_retail/models/outlet.dart';
+import 'package:saas_pos_retail/models/product.dart';
+import 'package:saas_pos_retail/models/user.dart';
 
 void main() {
   group('Model parsing tahan data aneh', () {

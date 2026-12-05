@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
 
-import '../config/api_config.dart';
+import '../services/tenant_service.dart';
 
 /// Formatter terpusat — jangan bikin NumberFormat baru di tiap screen.
 abstract final class Fmt {
@@ -83,7 +83,7 @@ abstract final class Fmt {
 
   /// Origin server (tanpa `/api/v1`) untuk mengambil file statis.
   static String? _assetHost() {
-    final uri = Uri.tryParse(ApiConfig.baseUrl);
+    final uri = Uri.tryParse(TenantService().baseUrl);
     if (uri == null || uri.host.isEmpty) return null;
     return '${uri.scheme}://${uri.host}${uri.hasPort ? ':${uri.port}' : ''}';
   }
