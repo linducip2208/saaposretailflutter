@@ -72,9 +72,13 @@ flutter build apk --dart-define=SAAS_CENTRAL_DOMAIN=toko.example.id
   `^[a-z0-9][a-z0-9_]{2,31}$`; cek brand publik `GET /brand` sebelum simpan.
 - Token (`SecureTokenStorage`), outlet aktif, profil, dan DB offline
   (`pos_offline_<slug>.db`) di-scope per tenant — ganti toko tidak
-  mencampur sesi/antrean.
+  mencampur sesi/antrean. Cache in-memory (`ProductProvider`,
+  `OrderProvider`, keranjang) di-reset saat ganti toko.
 - `ApiService.apiUri()` / `authedHeaders()` — dipakai semua request mentah
   (PUT/DELETE) agar konsisten tenant-aware.
+- Langganan mati (402 `SUBSCRIPTION_INACTIVE`, mis. trial habis) → layar
+  khusus "Langganan toko tidak aktif" (coba lagi / ganti toko), bukan error
+  generik. Data tetap aman di server.
 
 ## Arsitektur singkat
 
