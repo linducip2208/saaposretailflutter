@@ -18,6 +18,15 @@ class OrderProvider extends ChangeNotifier {
   String? get error => _error;
   bool get lastErrorOffline => _lastErrorOffline;
 
+  /// Reset state in-memory saat ganti toko.
+  void clear() {
+    _orders = [];
+    _error = null;
+    _isLoading = false;
+    _lastErrorOffline = false;
+    notifyListeners();
+  }
+
   /// Pesanan hari ini (server sudah mengecualikan pesanan dibatalkan).
   Future<void> fetchTodayOrders({int? outletId}) async {
     _isLoading = true;

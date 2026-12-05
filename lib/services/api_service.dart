@@ -19,8 +19,15 @@ class ApiService {
   /// Di-wire di main.dart ke logout + navigasi login.
   static void Function()? onUnauthorized;
 
+  /// Dipanggil saat backend menahan akses karena langganan tenant mati
+  /// (402 + `SUBSCRIPTION_INACTIVE`). Di-wire di main.dart ke layar info.
+  static void Function()? onSubscriptionInactive;
+
   /// Debounce 401 beruntun (beberapa request paralel) → satu navigasi saja.
   static DateTime? _lastUnauthorizedAt;
+
+  /// Debounce 402 beruntun — satu request batch bisa memicu banyak 402.
+  static DateTime? _lastInactiveAt;
 
   String? _token;
 
@@ -193,6 +200,16 @@ class ApiService {
         onUnauthorized?.call();
       }
     }
+    if (response.statusCode == 402 &&
+        body is Map &&
+        body['code'] == 'SUBSCRIPTION_INACTIVE') {
+      final now = DateTime.now();
+      if (_lastInactiveAt == null ||
+          now.difference(_lastInactiveAt!) > const Duration(seconds: 3)) {
+        _lastInactiveAt = now;
+        onSubscriptionInactive?.call();
+      }
+    }
     throw ApiException(
       statusCode: response.statusCode,
       message:
@@ -209,6 +226,8 @@ class ApiService {
         return 'Permintaan tidak valid.';
       case 401:
         return 'Sesi berakhir, silakan login kembali.';
+      case 402:
+        return 'Langganan toko tidak aktif. Hubungi pemilik toko.';
       case 403:
         return 'Anda tidak memiliki akses.';
       case 404:

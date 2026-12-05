@@ -104,8 +104,7 @@ void main() {
     });
   });
 
-  group('TenantService.fetchBrandName', () {
-    test('brand valid dari envelope data', () async {
+  group('TenantService.fetchBrandName', () {    test('brand valid dari envelope data', () async {
       final client = MockClient((request) async {
         expect(request.headers['X-Tenant-Slug'], 'toko_uji');
         return http.Response(
@@ -146,6 +145,58 @@ void main() {
       );
       expect(name, isNull);
       expect(called, isFalse);
+    });
+  });
+
+  group('402 SUBSCRIPTION_INACTIVE', () {
+    setUp(() {
+      ApiService.onSubscriptionInactive = null;
+    });
+
+    tearDown(() {
+      ApiService.onSubscriptionInactive = null;
+    });
+
+    test('callback dipicu sekali walau 402 paralel', () async {
+      var calls = 0;
+      ApiService.onSubscriptionInactive = () => calls++;
+      ApiService.client = MockClient((_) async => http.Response(
+            jsonEncode({
+              'message': 'Langganan tidak aktif.',
+              'code': 'SUBSCRIPTION_INACTIVE'
+            }),
+            402,
+          ));
+      Future<void> hit() async {
+        try {
+          await ApiService().get('/products', auth: false);
+        } on ApiException catch (e) {
+          expect(e.statusCode, 402);
+        }
+      }
+
+      await Future.wait([hit(), hit(), hit()]);
+      expect(calls, 1);
+    });
+
+    test('402 tanpa code khusus → tanpa callback', () async {
+      var calls = 0;
+      ApiService.onSubscriptionInactive = () => calls++;
+      ApiService.client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({'message': 'Payment Required'}),
+          402,
+        ),
+      );
+      try {
+        await ApiService().get('/products', auth: false);
+        fail('seharusnya melempar ApiException');
+      } on ApiException catch (e) {
+        expect(e.statusCode, 402);
+        // Pesan server dipakai apa adanya (bukan pesan manusiawi).
+        expect(e.message, 'Payment Required');
+      }
+      expect(calls, 0);
     });
   });
 }

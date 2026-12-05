@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../l10n/s.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
+import '../../providers/order_provider.dart';
+import '../../providers/product_provider.dart';
 import '../../services/offline_sync_service.dart';
 import '../../services/tenant_service.dart';
 import '../../theme/app_theme.dart';
@@ -115,10 +117,13 @@ class _ServerSetupScreenState extends State<ServerSetupScreen> {
       return;
     }
     if (!mounted) return;
-    // Reset sesi provider agar tidak membawa user/outlet toko lama.
+    // Reset sesi + cache in-memory agar tidak membawa user/katalog/order
+    // toko lama ke toko baru (token per-tenant tetap tersimpan).
     try {
       context.read<AuthProvider>().expireSession();
       context.read<CartProvider>().clear();
+      context.read<ProductProvider>().clear();
+      context.read<OrderProvider>().clear();
     } catch (_) {}
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginScreen()),

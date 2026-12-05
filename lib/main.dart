@@ -9,6 +9,7 @@ import 'providers/order_provider.dart';
 import 'providers/product_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/server_setup_screen.dart';
+import 'screens/auth/subscription_inactive_screen.dart';
 import 'screens/outlet/outlet_selection_screen.dart';
 import 'services/api_service.dart';
 import 'services/offline_sync_service.dart';
@@ -33,6 +34,15 @@ Future<void> main() async {
     }
     navigatorKey.currentState?.pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (_) => false,
+    );
+  };
+
+  // Langganan tenant mati (402) di mana pun → layar info + opsi
+  // coba lagi / ganti toko. Sesi lokal dipertahankan (bukan 401).
+  ApiService.onSubscriptionInactive = () {
+    navigatorKey.currentState?.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const SubscriptionInactiveScreen()),
       (_) => false,
     );
   };

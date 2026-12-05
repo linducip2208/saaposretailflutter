@@ -873,4 +873,8 @@ const Map<String, String> stringsEn = {
   'Toko aktif': 'Active store',
   'Ganti toko': 'Switch store',
   'Ganti': 'Switch',
+  'Langganan toko tidak aktif': 'Store subscription inactive',
+  'Masa trial atau langganan {toko} telah berakhir. Data aman di server — hubungi pemilik toko untuk memperpanjang.':
+      'The trial or subscription for {toko} has ended. Data is safe on the server — contact the store owner to renew.',
+  'Coba lagi': 'Try again',
 };

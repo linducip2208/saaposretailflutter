@@ -28,6 +28,24 @@ class ProductProvider extends ChangeNotifier {
 
   List<Product> get products => List.unmodifiable(_products);
   List<Category> get categories => List.unmodifiable(_categories);
+
+  /// Reset state in-memory saat ganti toko (mencegah katalog toko lama
+  /// tampil sekilas di toko baru). Cache SQLite aman — sudah per file DB.
+  void clear() {
+    _products = [];
+    _categories = [];
+    _error = null;
+    _search = '';
+    _categoryId = null;
+    _page = 1;
+    _lastPage = 1;
+    _total = 0;
+    _outletId = null;
+    _usingOfflineCache = false;
+    _isLoading = false;
+    _isLoadingMore = false;
+    notifyListeners();
+  }
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
   bool get usingOfflineCache => _usingOfflineCache;
